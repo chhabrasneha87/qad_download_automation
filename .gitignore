@@ -1,0 +1,6 @@
+.venv/
+.env
+.browser-profile/
+downloads/
+__pycache__/
+*.pyc

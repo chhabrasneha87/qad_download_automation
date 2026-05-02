@@ -1,0 +1,18 @@
+[project]
+name = "qad-downloader"
+version = "0.1.0"
+description = "Playwright automation project for downloading files from QAD WebShell with manual SSO login support."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "playwright>=1.44.0",
+    "python-dotenv>=1.0.1",
+    "pydantic>=2.7.0"
+]
+
+[project.scripts]
+qad-download = "qad_downloader.main:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["qad_downloader*"]

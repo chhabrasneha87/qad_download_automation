@@ -1,0 +1,8 @@
+{
+  "clicks": [
+    "text=Reports",
+    "text=Export"
+  ],
+  "download_selector": "text=Download",
+  "filename_prefix": "qad_export"
+}
