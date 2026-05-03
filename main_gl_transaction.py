@@ -231,7 +231,7 @@ def poll_inbox_for_download(
     filename,
     output_dir: Path,
     poll_interval_sec: int = 30,
-    max_minutes: int = 10,
+    max_minutes: int = 20,
 ) -> Path:
     import time
 
@@ -416,7 +416,7 @@ def fill_value_inputs(row: Locator, seq: int, value1: str, value2: str, operator
         else:
             input2.click()
             input2.press("Control+A")
-            input2.type(value1,delay=100)
+            input2.type(value2,delay=100)
             input2.press("Tab")
 
 
@@ -447,24 +447,20 @@ def click_export_modal_button(page, button_text: str):
 
 
 def get_value1_input(row: Locator, seq: int) -> Locator:
-    candidates = row.locator(
-        f"#scString1_{seq}, "
-        f"#scDecimal1_{seq} >> xpath=.. >> input.k-formatted-value"
-    )
-
+    string_loc  = row.locator(f"#scString1_{seq}")
+    decimal_loc = row.locator(f"#scDecimal1_{seq}").locator("xpath=..").locator("input.k-formatted-value")
+    integer_loc = row.locator(f"#scInteger1_{seq}").locator("xpath=..").locator("input.k-formatted-value")
+    candidates = string_loc.or_(decimal_loc).or_(integer_loc)
     candidates.first.wait_for(state="visible", timeout=10000)
-
     return candidates.first
 
 
 def get_value2_input(row: Locator, seq: int) -> Locator:
-    candidates = row.locator(
-        f"#scString2_{seq}, "
-        f"#scDecimal2_{seq} >> xpath=.. >> input.k-formatted-value"
-    )
-
+    string_loc  = row.locator(f"#scString2_{seq}")
+    decimal_loc = row.locator(f"#scDecimal2_{seq}").locator("xpath=..").locator("input.k-formatted-value")
+    integer_loc = row.locator(f"#scInteger2_{seq}").locator("xpath=..").locator("input.k-formatted-value")
+    candidates = string_loc.or_(decimal_loc).or_(integer_loc)
     candidates.first.wait_for(state="visible", timeout=10000)
-
     return candidates.first
     
 def get_export_frame(page, timeout_ms: int = 20000):
@@ -638,9 +634,11 @@ def export_data(page, domain: str,filename: str):
     file_input.type(filename, delay=50)
     file_input.press("Tab")
 
-    file_type = page.locator("#browseExportDialog_fileTypeInput").click()
-    file_type.wait_for(state="visible", timeout=10000)
-    page.locator("#browseExportDialog_fileTypeInput_listbox li", has_text="Excel (.xlsx)").click()
+    file_type_dropdown = frame.locator("#browseExportDialog_fileTypeInput").locator("xpath=..").locator(".k-input")
+    wait_clickable(file_type_dropdown).click()
+    file_type_option = frame.locator("#browseExportDialog_fileTypeInput_listbox li", has_text="Excel (.xlsx)")
+    file_type_option.wait_for(state="visible", timeout=10000)
+    file_type_option.click()
 
 
     export_btn = frame.locator("#browseExportBtnExport")
@@ -663,7 +661,7 @@ def main() -> None:
     args = parser.parse_args()
 
     use_cdp = not args.no_cdp
-    use_cdp = False
+    use_cdp = True
 
     if use_cdp:
         print(f"Connecting to browser at {args.cdp_url} ...")
