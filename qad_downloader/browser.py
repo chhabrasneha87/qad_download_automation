@@ -24,7 +24,8 @@ def connect_cdp(
     # Reuse an existing non-blank page if available, otherwise open a new tab.
     # Avoids leaving an about:blank tab in the user's browser.
     existing = [p for p in context.pages if p.url not in ("about:blank", "")]
-    page = existing[0] if existing else context.new_page()
+    page = context.new_page()
+    #page = existing[0] if existing else context.new_page()
 
     # Align Playwright's viewport model with the actual window size.
     # Without this, CDP-connected browsers report element positions that Playwright
@@ -33,7 +34,7 @@ def connect_cdp(
         window_size = page.evaluate("({ w: window.innerWidth, h: window.innerHeight })")
         page.set_viewport_size({"width": window_size["w"], "height": window_size["h"]})
     except Exception:
-        page.set_viewport_size({"width": 1440, "height": 900})
+        page.set_viewport_size({"width": 1920, "height": 945})
 
     # Set download directory via CDP so files land where we expect
     cdp = context.new_cdp_session(page)

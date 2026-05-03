@@ -11,6 +11,8 @@ from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from qad_downloader.browser import connect_cdp, launch_persistent_context
 from qad_downloader.config import load_settings
 from qad_downloader.workflow import load_workflow
+from playwright.sync_api import Page
+
 
 password = "Financefeb#2026"
 qad_urls = {
@@ -46,7 +48,85 @@ def close_inbox_if_open(page):
     except Exception:
         pass
 
-def go_to_domain(page, domain_name: str):
+from playwright.sync_api import Page, TimeoutError as PlaywrightTimeoutError
+
+
+def go_to_domain(page: Page, domain_name: str) -> None:
+    close_inbox_if_open(page)
+    wait_qad_shell_ready(page)
+
+    dropdown_input = page.locator("#workspaceListDropdown .k-input")
+
+    current_domain = dropdown_input.inner_text(timeout=10000).strip()
+    if current_domain == domain_name:
+        print(f"Already in domain: {domain_name}")
+        return
+
+    print(f"Switching domain: {current_domain} -> {domain_name}")
+
+    for attempt in range(1, 4):
+        try:
+            print(f"Domain select attempt {attempt}")
+
+            dropdown_input.click(timeout=10000)
+
+            option = page.get_by_role("option", name=domain_name, exact=True)
+            option.wait_for(state="visible", timeout=10000)
+            option.click(timeout=10000)
+
+            break
+
+        except Exception as e:
+            print(f"Domain selection attempt {attempt} failed: {e}")
+            page.keyboard.press("Escape")
+            page.wait_for_timeout(700)
+
+    else:
+        raise Exception(f"Failed to select domain: {domain_name}")
+
+    confirm_btn = page.locator("#qModalDialogConfirm")
+
+    try:
+        confirm_btn.wait_for(state="visible", timeout=8000)
+        confirm_btn.click(timeout=10000)
+    except PlaywrightTimeoutError:
+        pass
+
+    dropdown_input.filter(has_text=domain_name).wait_for(
+        state="visible",
+        timeout=60000,
+    )
+
+    wait_qad_shell_ready(page)
+    print(f"Switched to domain: {domain_name}")
+
+    # wait for selection to reflect
+    dropdown_input.filter(has_text=domain_name).wait_for(timeout=60000)
+
+    print(f"Switched to {domain_name}")
+
+    # Handle confirmation popup if it appears
+    confirm_btn = page.locator("#qModalDialogConfirm")
+    try:
+        confirm_btn.wait_for(state="visible", timeout=8000)
+
+        with page.expect_navigation(wait_until="domcontentloaded", timeout=60000):
+            confirm_btn.click()
+
+    except Exception:
+        # Some domain switches don't trigger full navigation
+        pass
+
+    # Wait for domain to actually switch
+    page.locator("#workspaceListDropdown .k-input").filter(
+        has_text=domain_name
+    ).wait_for(state="visible", timeout=60000)
+
+    wait_qad_shell_ready(page)
+
+    print(f"Switched to domain: {domain_name}")
+
+def go_to_domain_native(page, domain_name: str):
     close_inbox_if_open(page)
     wait_qad_shell_ready(page)
 
