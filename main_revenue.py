@@ -25,17 +25,13 @@ qad_urls = {
 
 
 
-domain_item_cost_mapping = {
-    "HSIOCFC, 7177":   {"cost_set": "7177-STD", "cost_set_type": "GL", "filename_prefix": "HSIOCFC_ITEM_SITE_COST"},
-    "HSIOCHN, 7045":   {"cost_set": "7045-STD", "cost_set_type": "GL", "filename_prefix": "HSIOCHN_ITEM_SITE_COST"},
-    "HSIOIN, BU7136":  {"cost_set": "Standard", "cost_set_type": "GL", "filename_prefix": "HSIOIN_ITEM_SITE_COST"},
-    "HSIOVTNM, U7199": {"cost_set": "Standard", "cost_set_type": "GL", "filename_prefix": "HSIOVN_ITEM_SITE_COST"},
+domain_revenue = {
+    "HSIOCFC, 7177":   {"cost_set": "7177-STD", "cost_set_type": "GL", "filename_prefix": "HSIOCFC_REVENUE"},
+    "HSIOCHN, 7045":   {"cost_set": "7045-STD", "cost_set_type": "GL", "filename_prefix": "HSIOCHN_REVENUE"},
+    "HSIOIN, BU7136":  {"cost_set": "Standard", "cost_set_type": "GL", "filename_prefix": "HSIOIN_REVENUE"},
+    "HSIOVTNM, U7199": {"cost_set": "Standard", "cost_set_type": "GL", "filename_prefix": "HSIOVTNM_REVENUE"},
 }
 
-domain_revenue = {
-    "HSIOCAN, 6978":{  "filename_prefix": f"HSIOCAN_REVENUE"},
-    "HSIOUSA, 6011": {  "filename_prefix": f"HSIOUSA_REVENUE"}
-}
 
 def wait_for_stable_rows(page, selector, timeout=20000):
     import time

@@ -5,7 +5,7 @@ import os
 
 
 class Settings(BaseModel):
-    qad_url: str = Field(default="https://hsio.qad.com/clouderp/#/view/webshell/home")
+    qad_url: str = Field(default="https://hsio.qad.com/clouderp/") #"https://hsio.qad.com/clouderp/#/view/webshell/home")
     revenue_url: str = Field(default="https://hsio.qad.com/clouderp/#/view/qracore/browses/list?browseId=urn:browse:mfg:AH006")
     backlog_url: str = Field(default="https://hsio.qad.com/clouderp/#/view/qracore/browses/list?browseId=urn:browse:mfg:hf012")
     gl_transaction_url: str = Field(default="https://hsio.qad.com/clouderp/#/view/qracore/browses/list?viewMetaUri=urn:view:meta:com.qad.erp.financials.bPosting.SelectPostingLineBrowse")

@@ -687,7 +687,7 @@ def main() -> None:
     args = parser.parse_args()
 
     use_cdp = not args.no_cdp
-    use_cdp = True
+    use_cdp = False
 
     if use_cdp:
         print(f"Connecting to browser at {args.cdp_url} ...")
